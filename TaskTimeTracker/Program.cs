@@ -61,8 +61,8 @@ internal sealed class MainForm : Form
     {
         Text = "作業時間トラッカー";
         Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath) ?? System.Drawing.SystemIcons.Application;
-        MinimumSize = new Size(1000, 760);
-        Size = new Size(1100, 820);
+        MinimumSize = new Size(1000, 860);
+        Size = new Size(1100, 900);
         StartPosition = FormStartPosition.CenterScreen;
         BackColor = Color.FromArgb(248, 250, 252);
         Font = new Font("Yu Gothic UI", 10F);
@@ -78,8 +78,8 @@ internal sealed class MainForm : Form
     {
         var root = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 4, Padding = new Padding(28, 22, 28, 22) };
         root.RowStyles.Add(new RowStyle(SizeType.Absolute, 70));
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 310));
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 140));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 190));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 336));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         Controls.Add(root);
 
@@ -91,15 +91,28 @@ internal sealed class MainForm : Form
         var card = new Panel { Dock = DockStyle.Fill, BackColor = Color.White, Padding = new Padding(22) };
         card.Paint += (_, e) => ControlPaint.DrawBorder(e.Graphics, card.ClientRectangle, Border, ButtonBorderStyle.Solid);
         root.Controls.Add(card, 0, 1);
-        var taskCaption = new Label { Text = "作業するタスク", ForeColor = Ink, Font = new Font(Font, FontStyle.Bold), AutoSize = true, Location = new Point(24, 20) };
-        card.Controls.Add(taskCaption);
-        taskBox.Location = new Point(24, 49); taskBox.Size = new Size(440, 36); taskBox.Font = new Font(Font.FontFamily, 11); taskBox.DropDownStyle = ComboBoxStyle.DropDown; taskBox.AutoCompleteMode = AutoCompleteMode.SuggestAppend; taskBox.AutoCompleteSource = AutoCompleteSource.ListItems;
-        card.Controls.Add(taskBox);
-        timerLabel.Text = "00:00:00"; timerLabel.Font = new Font("Yu Gothic UI", 42, FontStyle.Bold); timerLabel.ForeColor = Ink; timerLabel.AutoSize = true; timerLabel.Location = new Point(22, 100); card.Controls.Add(timerLabel);
-        statusLabel.Text = "タスクを入力または選択してください"; statusLabel.Font = new Font(Font.FontFamily, 9); statusLabel.ForeColor = Muted; statusLabel.AutoSize = true; statusLabel.Location = new Point(28, 178); card.Controls.Add(statusLabel);
-        startButton.Text = "▶  開始"; startButton.Size = new Size(142, 44); startButton.Location = new Point(24, 218); StyleButton(startButton, Blue); startButton.Click += (_, _) => StartWork(); card.Controls.Add(startButton);
-        pauseButton.Text = "⏸  中断"; pauseButton.Size = new Size(142, 44); pauseButton.Location = new Point(178, 218); StyleButton(pauseButton, Color.FromArgb(75, 85, 99)); pauseButton.Click += (_, _) => PauseWork(); card.Controls.Add(pauseButton);
-        finishButton.Text = "■  終了"; finishButton.Size = new Size(142, 44); finishButton.Location = new Point(332, 218); StyleButton(finishButton, Green); finishButton.Click += (_, _) => FinishWork(); card.Controls.Add(finishButton);
+        var workLayout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1 };
+        workLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50)); workLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        card.Controls.Add(workLayout);
+        var taskPanel = new Panel { Dock = DockStyle.Fill };
+        var taskCaption = new Label { Text = "作業するタスク", ForeColor = Ink, Font = new Font(Font, FontStyle.Bold), AutoSize = true, Location = new Point(2, 5) };
+        taskPanel.Controls.Add(taskCaption);
+        taskBox.Location = new Point(0, 34); taskBox.Size = new Size(340, 36); taskBox.Anchor = AnchorStyles.Top | AnchorStyles.Left; taskBox.DropDownWidth = 360; taskBox.Font = new Font(Font.FontFamily, 11); taskBox.DropDownStyle = ComboBoxStyle.DropDown; taskBox.AutoCompleteMode = AutoCompleteMode.SuggestAppend; taskBox.AutoCompleteSource = AutoCompleteSource.ListItems;
+        taskPanel.Controls.Add(taskBox);
+        workLayout.Controls.Add(taskPanel, 0, 0);
+
+        var timerPanel = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3, Padding = new Padding(12, 0, 4, 0) };
+        timerPanel.RowStyles.Add(new RowStyle(SizeType.Absolute, 64));
+        timerPanel.RowStyles.Add(new RowStyle(SizeType.Absolute, 22));
+        timerPanel.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
+        timerLabel.Text = "00:00:00"; timerLabel.Font = new Font("Yu Gothic UI", 38, FontStyle.Bold); timerLabel.ForeColor = Ink; timerLabel.AutoSize = false; timerLabel.Dock = DockStyle.Fill; timerLabel.TextAlign = ContentAlignment.MiddleLeft; timerLabel.Margin = Padding.Empty; timerPanel.Controls.Add(timerLabel, 0, 0);
+        statusLabel.Text = "タスクを入力または選択してください"; statusLabel.Font = new Font(Font.FontFamily, 9); statusLabel.ForeColor = Muted; statusLabel.AutoSize = false; statusLabel.Dock = DockStyle.Fill; statusLabel.TextAlign = ContentAlignment.MiddleLeft; statusLabel.Margin = new Padding(4, 0, 0, 0); timerPanel.Controls.Add(statusLabel, 0, 1);
+        var workButtons = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.LeftToRight, WrapContents = false, Margin = Padding.Empty, Padding = Padding.Empty };
+        startButton.Text = "▶  開始"; startButton.Size = new Size(124, 38); startButton.Margin = new Padding(0, 4, 10, 0); StyleButton(startButton, Blue); startButton.Click += (_, _) => StartWork(); workButtons.Controls.Add(startButton);
+        pauseButton.Text = "⏸  中断"; pauseButton.Size = new Size(124, 38); pauseButton.Margin = new Padding(0, 4, 10, 0); StyleButton(pauseButton, Color.FromArgb(75, 85, 99)); pauseButton.Click += (_, _) => PauseWork(); workButtons.Controls.Add(pauseButton);
+        finishButton.Text = "■  終了"; finishButton.Size = new Size(124, 38); finishButton.Margin = new Padding(0, 4, 0, 0); StyleButton(finishButton, Green); finishButton.Click += (_, _) => FinishWork(); workButtons.Controls.Add(finishButton);
+        timerPanel.Controls.Add(workButtons, 0, 2);
+        workLayout.Controls.Add(timerPanel, 1, 0);
 
         var summary = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, BackColor = Color.FromArgb(239, 246, 255), Padding = new Padding(12) };
         summary.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 36)); summary.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 64));
@@ -114,7 +127,7 @@ internal sealed class MainForm : Form
         taskTotalsPanel.Controls.Add(taskTotalsTitle, 0, 0);
         ConfigureGrid(taskTotalsGrid);
         taskTotalsGrid.Columns.Add("Task", "タスク"); taskTotalsGrid.Columns.Add("Duration", "合計時間"); taskTotalsGrid.Columns[0].FillWeight = 70; taskTotalsGrid.Columns[1].FillWeight = 30;
-        taskTotalsGrid.RowTemplate.Height = 25;
+        taskTotalsGrid.RowTemplate.Height = 26;
         taskTotalsPanel.Controls.Add(taskTotalsGrid, 0, 1);
         summary.Controls.Add(taskTotalsPanel, 1, 0);
 
@@ -223,11 +236,52 @@ internal sealed class MainForm : Form
             var current = active.CompletedSeconds + (active.SegmentStart is DateTime start ? Math.Max(0, (DateTime.Now - start).TotalSeconds) : 0);
             totals[active.Task] = totals.GetValueOrDefault(active.Task) + current;
         }
-        taskTotalsGrid.Rows.Clear();
-        foreach (var item in totals.OrderByDescending(x => x.Value).ThenBy(x => x.Key, StringComparer.CurrentCulture))
+        var orderedTotals = totals.OrderBy(x => x.Key, StringComparer.CurrentCultureIgnoreCase).ToList();
+        var rowsMatch = taskTotalsGrid.Rows.Count == orderedTotals.Count;
+        if (rowsMatch)
         {
-            var t = TimeSpan.FromSeconds(item.Value);
-            taskTotalsGrid.Rows.Add(item.Key, $"{(int)t.TotalHours:00}:{t.Minutes:00}:{t.Seconds:00}");
+            for (var i = 0; i < orderedTotals.Count; i++)
+            {
+                if (!StringComparer.CurrentCultureIgnoreCase.Equals(
+                        Convert.ToString(taskTotalsGrid.Rows[i].Cells[0].Value), orderedTotals[i].Key))
+                {
+                    rowsMatch = false;
+                    break;
+                }
+            }
+        }
+
+        if (rowsMatch)
+        {
+            for (var i = 0; i < orderedTotals.Count; i++)
+            {
+                var t = TimeSpan.FromSeconds(orderedTotals[i].Value);
+                taskTotalsGrid.Rows[i].Cells[1].Value = $"{(int)t.TotalHours:00}:{t.Minutes:00}:{t.Seconds:00}";
+            }
+        }
+        else
+        {
+            var firstVisibleRow = taskTotalsGrid.Rows.Count > 0 ? taskTotalsGrid.FirstDisplayedScrollingRowIndex : 0;
+            var selectedTask = taskTotalsGrid.SelectedRows.Count > 0
+                ? Convert.ToString(taskTotalsGrid.SelectedRows[0].Cells[0].Value)
+                : null;
+            taskTotalsGrid.Rows.Clear();
+            foreach (var item in orderedTotals)
+            {
+                var t = TimeSpan.FromSeconds(item.Value);
+                taskTotalsGrid.Rows.Add(item.Key, $"{(int)t.TotalHours:00}:{t.Minutes:00}:{t.Seconds:00}");
+            }
+            if (taskTotalsGrid.Rows.Count > 0)
+            {
+                taskTotalsGrid.FirstDisplayedScrollingRowIndex = Math.Clamp(firstVisibleRow, 0, taskTotalsGrid.Rows.Count - 1);
+                if (!string.IsNullOrEmpty(selectedTask))
+                {
+                    var selectedRow = taskTotalsGrid.Rows.Cast<DataGridViewRow>()
+                        .FirstOrDefault(row => StringComparer.CurrentCultureIgnoreCase.Equals(
+                            Convert.ToString(row.Cells[0].Value), selectedTask));
+                    if (selectedRow != null) selectedRow.Selected = true;
+                }
+            }
         }
         var roundedMinutes = (long)Math.Ceiling(totals.Values.Sum() / 60.0);
         todayLabel.Text = $"{roundedMinutes / 60}時間 {roundedMinutes % 60:00}分";
