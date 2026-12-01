@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup>
+    <!-- Release version in MAJOR.MINOR.PATCH format. -->
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+</Project>
