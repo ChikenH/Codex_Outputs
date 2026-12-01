@@ -60,6 +60,7 @@ internal sealed class MainForm : Form
     public MainForm()
     {
         Text = "作業時間トラッカー";
+        Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath) ?? System.Drawing.SystemIcons.Application;
         MinimumSize = new Size(1000, 760);
         Size = new Size(1100, 820);
         StartPosition = FormStartPosition.CenterScreen;

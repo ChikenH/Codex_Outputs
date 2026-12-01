@@ -6,5 +6,6 @@
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <ApplicationIcon>task-time-tracker.ico</ApplicationIcon>
   </PropertyGroup>
 </Project>
